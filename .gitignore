@@ -21,3 +21,7 @@ Thumbs.db
 
 # Fotos del catálogo (las descarga tools/importar_catalogo.py)
 pulseup/static/ejercicios/
+
+# Zip de fotos para subir a mano al servidor (tools/empaquetar_fotos.py)
+fotos_ejercicios.zip
+fotos_ejercicios.zip.part

@@ -1,16 +1,20 @@
 """PulseUp API: fábrica de la aplicación Flask."""
+import os
 import sqlite3
 
 from flask import Flask
 
 from config import cargar_config
+from pulseup.core.cors import registrar_cors
 from pulseup.core.errors import registrar_manejadores
 from pulseup.core.esquema import crear_esquema, sembrar_roles
 from pulseup.core.semillas import sembrar_catalogo
 
 
 def inicializar_base_de_datos(db_name):
-    """Crea las tablas que falten y siembra los datos base. Es seguro repetirlo."""
+    """Crea las tablas que falten y siembra los datos base (roles, catálogo, rutinas, reglas de
+    recomendación y MET). Se llama en cada arranque y es seguro repetirlo."""
+    os.makedirs(os.path.dirname(os.path.abspath(db_name)), exist_ok=True)
     conn = sqlite3.connect(db_name)
     conn.row_factory = sqlite3.Row
     try:
@@ -38,5 +42,6 @@ def create_app(overrides=None):
         app.register_blueprint(blueprint)
 
     registrar_manejadores(app)
+    registrar_cors(app)
     inicializar_base_de_datos(app.config["DB_NAME"])
     return app

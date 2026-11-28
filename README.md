@@ -126,7 +126,7 @@ ellos) y los nuevos se crean.
 Las fotos no se guardan en el repositorio. Para descargarlas (unos 18 MB) y registrarlas:
 
 ```bash
-python -m tools.importar_catalogo              # base de datos de PULSEUP_DB_NAME o pulseup.db
+python -m tools.importar_catalogo              # base de datos de PULSEUP_DB_PATH o pulseup.db
 python -m tools.importar_catalogo --verificar  # además comprueba los ids contra el dataset
 python -m tools.importar_catalogo --forzar     # vuelve a descargar las que ya están
 ```
@@ -295,11 +295,13 @@ Pega la clave generada en `PULSEUP_SECRET_KEY` dentro de `.env`. Ese archivo no 
 
 | Variable             | Obligatoria | Descripción                                            |
 | -------------------- | ----------- | ------------------------------------------------------ |
-| `PULSEUP_SECRET_KEY` | Sí          | Clave para firmar los tokens JWT                       |
-| `PULSEUP_DB_NAME`    | No          | Archivo de la base de datos (por defecto `pulseup.db`) |
+| `PULSEUP_ENV`        | No          | `development` (por defecto) o `production`             |
+| `PULSEUP_SECRET_KEY` | En producción | Clave para firmar los tokens JWT (en desarrollo, si falta, se usa una de desarrollo con advertencia) |
+| `PULSEUP_DB_PATH`    | No          | Archivo de la base de datos (por defecto `pulseup.db`; `PULSEUP_DB_NAME` sigue funcionando) |
 | `PULSEUP_HOST`       | No          | Dirección de escucha (por defecto `0.0.0.0`)           |
 | `PULSEUP_PORT`       | No          | Puerto (por defecto `5050`)                            |
-| `PULSEUP_DEBUG`      | No          | Modo de depuración (por defecto `true`)                |
+| `PULSEUP_DEBUG`      | No          | Modo de depuración: solo con `1` (apagado por defecto y siempre en producción) |
+| `PULSEUP_CORS_ORIGINS` | No        | Orígenes web permitidos, separados por coma (vacío = sin CORS) |
 | `PULSEUP_TZ`         | No          | Zona horaria para decidir qué día es hoy (por defecto `America/Bogota`) |
 | `PULSEUP_DESCANSO_MUSCULAR_HORAS` | No | Horas mínimas entre dos días con el mismo grupo muscular (por defecto `48`) |
 

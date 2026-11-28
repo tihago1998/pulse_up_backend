@@ -2,7 +2,7 @@
 
 Uso (desde la raíz del proyecto, con el entorno virtual activo):
 
-    python -m tools.importar_catalogo                # usa PULSEUP_DB_NAME o pulseup.db
+    python -m tools.importar_catalogo                # usa PULSEUP_DB_PATH (o PULSEUP_DB_NAME) o pulseup.db
     python -m tools.importar_catalogo --db otra.db   # otra base de datos
     python -m tools.importar_catalogo --forzar       # vuelve a descargar aunque ya existan
     python -m tools.importar_catalogo --verificar    # además comprueba los id_externo contra el dataset
@@ -141,11 +141,10 @@ def verificar_ids(url_base=URL_BASE, salida=print):
 
 
 def main(argv=None):
-    from dotenv import load_dotenv
+    from config import ruta_bd  # también lee el .env de la raíz
 
-    load_dotenv()
     parser = argparse.ArgumentParser(description="Descarga y registra las fotos del catálogo de ejercicios.")
-    parser.add_argument("--db", default=os.environ.get("PULSEUP_DB_NAME", "pulseup.db"))
+    parser.add_argument("--db", default=ruta_bd())
     parser.add_argument("--destino", default=str(DESTINO))
     parser.add_argument("--forzar", action="store_true", help="vuelve a descargar las fotos existentes")
     parser.add_argument("--verificar", action="store_true", help="comprueba los id_externo contra el dataset")

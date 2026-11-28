@@ -1,5 +1,5 @@
 """Contrato del perfil y del cambio de contraseña."""
-from tests.helpers import cabeceras, iniciar_sesion, registrar, usuario_con_token
+from tests.helpers import PASSWORD, PASSWORD_NUEVA, cabeceras, iniciar_sesion, registrar, usuario_con_token
 
 
 def test_perfil_exige_token(client):
@@ -43,16 +43,16 @@ def test_editar_perfil_con_campos_faltantes(client):
 def test_cambiar_contrasena(client):
     _, token = usuario_con_token(client)
     r = client.put("/api/auth/change-password", headers=cabeceras(token),
-                   json={"current_password": "clave123", "new_password": "nueva456"})
+                   json={"current_password": PASSWORD, "new_password": PASSWORD_NUEVA})
     assert r.status_code == 200
-    assert iniciar_sesion(client, password="clave123").status_code == 401
-    assert iniciar_sesion(client, password="nueva456").status_code == 200
+    assert iniciar_sesion(client, password=PASSWORD).status_code == 401
+    assert iniciar_sesion(client, password=PASSWORD_NUEVA).status_code == 200
 
 
 def test_cambiar_contrasena_con_actual_incorrecta(client):
     _, token = usuario_con_token(client)
     r = client.put("/api/auth/change-password", headers=cabeceras(token),
-                   json={"current_password": "mala", "new_password": "nueva456"})
+                   json={"current_password": "mala", "new_password": PASSWORD_NUEVA})
     assert r.status_code == 400
     assert r.get_json()["error"] == "La contraseña actual es incorrecta"
 

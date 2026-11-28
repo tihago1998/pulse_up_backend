@@ -83,6 +83,11 @@ El proyecto sigue [SemVer](https://semver.org/lang/es/).
 - La regla de descanso de 48 h ya no bloquea: `PUT /api/plan/<dia>` guarda siempre y
   devuelve los choques en `avisos` en lugar de responder 409. `POST /api/plan/validar` no cambia.
 - Nueva dependencia `tzdata` para que las zonas horarias funcionen en Windows.
+- Política de contraseñas seguras en `POST /api/auth/register` y en la contraseña nueva de
+  `PUT /api/auth/change-password`: 8 a 64 caracteres, mayúscula, minúscula, número y carácter
+  especial, sin espacios y sin la parte del correo antes de la @ (si tiene 4 o más caracteres).
+  Si no se cumple responde 400 con `error` (todas las reglas incumplidas en una frase) y
+  `reglas_incumplidas` (códigos). El login no cambia: las contraseñas existentes siguen sirviendo.
 
 ### Removed
 

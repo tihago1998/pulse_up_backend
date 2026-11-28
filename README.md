@@ -39,6 +39,33 @@ token y permisos por rol, validados siempre en el servidor.
 | Alimentación                              | Pendiente    |
 | Sueño                                     | Pendiente    |
 
+### Política de contraseñas
+
+Se exige al registrarse (`POST /api/auth/register`, campo `password`) y al cambiar la
+contraseña (`PUT /api/auth/change-password`, solo `new_password`). El login no la aplica: las
+cuentas con contraseñas anteriores siguen entrando igual y no se migra nada.
+
+- Entre 8 y 64 caracteres.
+- Al menos una mayúscula, una minúscula, un número y un carácter especial (cualquier símbolo que
+  no sea letra, número ni espacio: `! @ # $ % & * ? . , - _`...). Las letras con tilde y la ñ
+  cuentan como letras.
+- Sin espacios.
+- No puede contener la parte del correo antes de la `@` (sin distinguir mayúsculas) si esa parte
+  tiene 4 o más caracteres.
+
+Si no se cumple, responde `400` con todas las reglas incumplidas:
+
+```json
+{
+  "error": "La contraseña debe tener al menos 8 caracteres, una mayúscula y un carácter especial",
+  "reglas_incumplidas": ["largo_minimo", "mayuscula", "caracter_especial"]
+}
+```
+
+Códigos posibles en `reglas_incumplidas`: `largo_minimo`, `largo_maximo`, `mayuscula`,
+`minuscula`, `numero`, `caracter_especial`, `sin_espacios`, `contiene_correo`. La regla vive en
+`pulseup/modules/auth/politica_contrasena.py`.
+
 ### Endpoints de ejercicio (requieren token)
 
 | Método | Ruta                          | Descripción                                          |

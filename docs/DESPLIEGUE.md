@@ -159,9 +159,9 @@ curl -i $API/api/ejercicios/
 
 # Registrar e iniciar sesión
 curl -s -X POST $API/api/auth/register -H "Content-Type: application/json" \
-     -d '{"nombre":"Prueba","email":"prueba@ejemplo.com","password":"clave123"}'
+     -d '{"nombre":"Prueba","email":"prueba@ejemplo.com","password":"Segura.Clave2024"}'
 TOKEN=$(curl -s -X POST $API/api/auth/login -H "Content-Type: application/json" \
-     -d '{"email":"prueba@ejemplo.com","password":"clave123"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+     -d '{"email":"prueba@ejemplo.com","password":"Segura.Clave2024"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
 
 # Catálogo: total 150 (con paginación, 2 elementos)
 curl -s "$API/api/ejercicios/?limit=2" -H "Authorization: Bearer $TOKEN"

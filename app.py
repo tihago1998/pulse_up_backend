@@ -1,4 +1,4 @@
-"""Punto de entrada. `python app.py` para desarrollo; `gunicorn app:app` para producción."""
+"""Punto de entrada para desarrollo: `python app.py`. En producción (PythonAnywhere) se usa wsgi.py."""
 from pulseup import create_app
 
 app = create_app()

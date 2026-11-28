@@ -66,6 +66,13 @@ El proyecto sigue [SemVer](https://semver.org/lang/es/).
 - `GET /api/plan/`: `calorias_aprox` en cada ejercicio con sus valores reales y `calorias_dia_aprox`
   en cada día. `POST /api/plan/completar` guarda y devuelve las calorías del día, y
   `GET /api/calendario/` las muestra en los días cumplidos.
+- Preparación para producción (PythonAnywhere): `PULSEUP_ENV` (`development` | `production`). En
+  producción `PULSEUP_SECRET_KEY` es obligatoria (mínimo 32 caracteres, sin claves de ejemplo) y
+  debug siempre apagado; en desarrollo, sin clave, se usa una de desarrollo con advertencia. Debug
+  solo con `PULSEUP_DEBUG=1`. Ruta de la base con `PULSEUP_DB_PATH` (`PULSEUP_DB_NAME` sigue
+  funcionando). CORS opcional con `PULSEUP_CORS_ORIGINS` (vacío = sin cabeceras CORS).
+- `wsgi.py` con `application` para servidores WSGI, `tools/empaquetar_fotos.py` (zip de las fotos
+  para subirlas a mano, ignorado por git) y guía `docs/DESPLIEGUE.md`.
 
 ### Changed
 

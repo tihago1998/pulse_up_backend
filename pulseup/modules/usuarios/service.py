@@ -3,6 +3,7 @@ from pulseup.core import roles as R
 from pulseup.core.database import conexion
 from pulseup.core.errors import Conflicto, NoEncontrado, Prohibido, SolicitudInvalida
 from pulseup.core.security import hashear_password, password_correcta
+from pulseup.modules.auth.politica_contrasena import validar_contrasena
 from pulseup.modules.perfil_fisico import repository as perfil_fisico_repo
 from pulseup.modules.plan import repository as plan_repo
 from pulseup.modules.rutinas import repository as rutinas_repo
@@ -80,4 +81,6 @@ def cambiar_password(id_usuario, actual, nueva):
         usuario = repo.buscar_por_id(conn, id_usuario)
         if usuario is None or not password_correcta(usuario["password_hash"], actual):
             raise SolicitudInvalida("La contraseña actual es incorrecta")
+        # Solo la NUEVA debe cumplir la política (la actual puede ser anterior a ella)
+        validar_contrasena(nueva, usuario["email"])
         repo.actualizar_password_hash(conn, id_usuario, hashear_password(nueva))

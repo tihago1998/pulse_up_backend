@@ -3,6 +3,7 @@ from pulseup.core import roles as R
 from pulseup.core.database import conexion
 from pulseup.core.errors import Conflicto, NoAutenticado, SolicitudInvalida
 from pulseup.core.security import generar_token, hashear_password, password_correcta
+from pulseup.modules.auth.politica_contrasena import validar_contrasena
 from pulseup.modules.usuarios import repository as usuarios_repo
 from pulseup.modules.usuarios.schemas import usuario_a_json
 
@@ -10,6 +11,7 @@ from pulseup.modules.usuarios.schemas import usuario_a_json
 def registrar(nombre, email, password):
     if not nombre or not email or not password:
         raise SolicitudInvalida("Faltan campos requeridos")
+    validar_contrasena(password, email)
     with conexion() as conn:
         if usuarios_repo.buscar_por_email(conn, email):
             raise Conflicto("El correo ya está registrado")
@@ -18,6 +20,7 @@ def registrar(nombre, email, password):
 
 
 def iniciar_sesion(email, password):
+    # Sin política de contraseñas a propósito: las contraseñas anteriores siguen sirviendo
     with conexion() as conn:
         usuario = usuarios_repo.buscar_por_email(conn, email) if email else None
         # Mismo mensaje si el correo no existe o la contraseña no coincide (por seguridad)

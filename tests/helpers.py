@@ -1,12 +1,16 @@
 """Funciones de apoyo para las pruebas: hablan con la API como lo haría la app."""
 import sqlite3
 
+# Cumple la política de contraseñas seguras (ver pulseup/modules/auth/politica_contrasena.py)
+PASSWORD = "Clave.Segura1"
+PASSWORD_NUEVA = "Cambio.Clave456"
 
-def registrar(client, nombre="Ana", email="ana@test.com", password="clave123"):
+
+def registrar(client, nombre="Ana", email="ana@test.com", password=PASSWORD):
     return client.post("/api/auth/register", json={"nombre": nombre, "email": email, "password": password})
 
 
-def iniciar_sesion(client, email="ana@test.com", password="clave123"):
+def iniciar_sesion(client, email="ana@test.com", password=PASSWORD):
     return client.post("/api/auth/login", json={"email": email, "password": password})
 
 
@@ -14,14 +18,14 @@ def cabeceras(token):
     return {"Authorization": f"Bearer {token}"}
 
 
-def usuario_con_token(client, nombre="Ana", email="ana@test.com", password="clave123"):
+def usuario_con_token(client, nombre="Ana", email="ana@test.com", password=PASSWORD):
     """Registra e inicia sesión. Devuelve (id_usuario, token)."""
     id_usuario = registrar(client, nombre, email, password).get_json()["id_usuario"]
     token = iniciar_sesion(client, email, password).get_json()["token"]
     return id_usuario, token
 
 
-def usuario_con_rol(client, db_path, role_ids, nombre, email, password="clave123"):
+def usuario_con_rol(client, db_path, role_ids, nombre, email, password=PASSWORD):
     """Crea un usuario, le asigna roles directamente en la base y devuelve (id, token).
 
     Se inicia sesión DESPUÉS de cambiar los roles porque el token guarda los roles.

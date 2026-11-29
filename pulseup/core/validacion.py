@@ -39,11 +39,17 @@ def validar_nombre(valor):
     return nombre
 
 
+def normalizar_email(valor):
+    """Forma canónica del correo: sin espacios a los lados y en minúsculas."""
+    return valor.strip().lower()
+
+
 def validar_email(valor):
-    """Correo: texto, sin espacios a los lados, 5 a 254 caracteres y con forma algo@algo.algo."""
+    """Correo: texto, 5 a 254 caracteres y con forma algo@algo.algo. Lo devuelve normalizado
+    (sin espacios a los lados y en minúsculas)."""
     if not isinstance(valor, str):
         raise SolicitudInvalida("El correo debe ser un texto")
-    email = valor.strip()
+    email = normalizar_email(valor)
     if not EMAIL_MIN <= len(email) <= EMAIL_MAX:
         raise SolicitudInvalida(f"El correo debe tener entre {EMAIL_MIN} y {EMAIL_MAX} caracteres")
     if not _EMAIL.match(email):

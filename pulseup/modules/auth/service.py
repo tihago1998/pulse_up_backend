@@ -3,7 +3,7 @@ from pulseup.core import roles as R
 from pulseup.core.database import conexion
 from pulseup.core.errors import Conflicto, NoAutenticado, SolicitudInvalida
 from pulseup.core.security import generar_token, hashear_password, password_correcta
-from pulseup.core.validacion import validar_email, validar_nombre
+from pulseup.core.validacion import normalizar_email, validar_email, validar_nombre
 from pulseup.modules.auth.politica_contrasena import validar_contrasena
 from pulseup.modules.usuarios import repository as usuarios_repo
 from pulseup.modules.usuarios.schemas import usuario_a_json
@@ -27,10 +27,16 @@ def iniciar_sesion(email, password):
     if not isinstance(email, str) or not isinstance(password, str):
         # Mismo mensaje que unas credenciales malas (antes un número terminaba en 500)
         raise NoAutenticado("Correo o contraseña incorrectos")
+    email = normalizar_email(email)
     with conexion() as conn:
-        usuario = usuarios_repo.buscar_por_email(conn, email) if email else None
+        candidatos = usuarios_repo.buscar_por_email(conn, email) if email else []
+        # Si hay cuentas antiguas con el mismo correo en distintas mayúsculas, entra la primera
+        # cuya contraseña coincida (así ninguna cuenta existente deja de poder entrar)
+        usuario = next(
+            (u for u in candidatos if password and password_correcta(u["password_hash"], password)), None
+        )
         # Mismo mensaje si el correo no existe o la contraseña no coincide (por seguridad)
-        if usuario is None or not password or not password_correcta(usuario["password_hash"], password):
+        if usuario is None:
             raise NoAutenticado("Correo o contraseña incorrectos")
         roles = usuarios_repo.roles_de_usuario(conn, usuario["id_usuario"])
     token = generar_token(usuario["id_usuario"], roles)

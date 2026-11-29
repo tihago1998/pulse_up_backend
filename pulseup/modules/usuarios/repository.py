@@ -2,7 +2,16 @@
 
 
 def buscar_por_email(conn, email):
-    return conn.execute("SELECT * FROM usuario WHERE email = ?", (email,)).fetchone()
+    """Usuarios cuyo correo coincide sin distinguir mayúsculas ni espacios a los lados.
+
+    `email` debe venir normalizado (minúsculas). Devuelve una lista: las cuentas antiguas pueden
+    tener el mismo correo con distintas mayúsculas (antes no se normalizaba). Primero la que
+    coincide exactamente y luego por antigüedad.
+    """
+    return conn.execute(
+        "SELECT * FROM usuario WHERE normalizar(email) = ? ORDER BY (email = ?) DESC, id_usuario",
+        (email, email),
+    ).fetchall()
 
 
 def buscar_por_id(conn, id_usuario):
@@ -112,7 +121,7 @@ def estadisticas(conn):
 
 def email_usado_por_otro(conn, email, id_usuario):
     fila = conn.execute(
-        "SELECT 1 FROM usuario WHERE email = ? AND id_usuario != ?", (email, id_usuario)
+        "SELECT 1 FROM usuario WHERE normalizar(email) = ? AND id_usuario != ?", (email, id_usuario)
     ).fetchone()
     return fila is not None
 

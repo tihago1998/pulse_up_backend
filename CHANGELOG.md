@@ -105,3 +105,26 @@ El proyecto sigue [SemVer](https://semver.org/lang/es/).
 ### Security
 
 - La clave de los tokens JWT ya no está escrita en el código: se lee de la variable de entorno `PULSEUP_SECRET_KEY`.
+- Límite de intentos guardado en la base (tabla `intento_acceso`, se crea sola al arrancar):
+  5 logins fallidos en 10 minutos bloquean ese correo 5 minutos (429 `Demasiados intentos...`),
+  también si el correo no existe; un login correcto reinicia el contador. Registro: 10 intentos
+  por hora por correo.
+- Cada petición con token comprueba en la base que el usuario exista (si no, 401 `Sesión no
+  válida`) y usa sus roles actuales, no los del token: quitar un rol o eliminar una cuenta
+  aplica al instante. El token exige `exp`, `id_usuario` y `roles`.
+- El correo se guarda en minúsculas y se compara sin distinguir mayúsculas en registro, perfil y
+  login (409 si ya existe con otras mayúsculas). Las cuentas antiguas con mayúsculas siguen
+  entrando y no se modifican.
+- Nombre (1 a 80 caracteres, no solo números) y correo (5 a 254, `algo@algo.algo`) se validan
+  en registro y edición de perfil (400).
+- Cuerpo máximo de 64 KB (413 en JSON). Un cuerpo JSON que no es objeto responde 400 `El cuerpo
+  debe ser un objeto JSON`, y un login con correo o contraseña que no son texto, 401; antes
+  ambos daban 500.
+- El login con correo inexistente tarda lo mismo que con uno registrado (hash ficticio).
+- `PUT /api/users/<id>/roles` no acepta una lista vacía ni quitar el rol al último
+  SuperAdministrador (400).
+- Cabeceras `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+  `Cache-Control: no-store` en `/api` y `Strict-Transport-Security` cuando la petición llega por
+  https.
+- `.gitignore` cubre `.env.*` (salvo `.env.example`), `*.sqlite`, `*.db-journal`, `*.db-wal` y
+  `*.db-shm`.

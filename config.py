@@ -33,6 +33,8 @@ CLAVES_DE_EJEMPLO = (CLAVE_DE_DESARROLLO, "cambia-esto-por-una-clave-larga-y-ale
 LARGO_MINIMO_CLAVE = 32
 
 DB_POR_DEFECTO = "pulseup.db"
+# Tamaño máximo del cuerpo de una petición (la API solo recibe JSON pequeño). Más -> 413
+MAX_CUERPO_BYTES = 64 * 1024
 _VERDADERO = ("1", "true", "yes", "si", "sí", "on")
 
 
@@ -98,6 +100,7 @@ def cargar_config(overrides=None):
         # Apagado salvo PULSEUP_DEBUG=1 (también acepta true/yes/si/on)
         "DEBUG": activado(os.environ.get("PULSEUP_DEBUG")),
         "CORS_ORIGINS": origenes_cors(),
+        "MAX_CONTENT_LENGTH": MAX_CUERPO_BYTES,
         # Zona horaria con la que se decide qué día es "hoy" (plan semanal y calendario)
         "TZ": os.environ.get("PULSEUP_TZ", "America/Bogota"),
         # Descanso mínimo entre dos días que trabajan el mismo grupo muscular

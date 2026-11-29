@@ -47,6 +47,10 @@ def registrar_manejadores(app):
     def _metodo_no_permitido(_):
         return jsonify({"error": "Método no permitido"}), 405
 
+    @app.errorhandler(413)
+    def _demasiado_grande(_):
+        return jsonify({"error": "La petición es demasiado grande (máximo 64 KB)"}), 413
+
     @app.errorhandler(500)
     def _error_interno(_):
         return jsonify({"error": "Error interno del servidor"}), 500

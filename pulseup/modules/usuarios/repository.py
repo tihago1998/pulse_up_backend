@@ -9,6 +9,25 @@ def buscar_por_id(conn, id_usuario):
     return conn.execute("SELECT * FROM usuario WHERE id_usuario = ?", (id_usuario,)).fetchone()
 
 
+def roles_si_existe(conn, id_usuario):
+    """Una sola consulta: la lista de roles actuales del usuario, o None si el usuario no existe.
+    Un usuario existente sin roles devuelve []."""
+    fila = conn.execute(
+        """
+        SELECT u.id_usuario, GROUP_CONCAT(r.nombre_rol, '|') AS roles
+        FROM usuario u
+        LEFT JOIN usuario_rol ur ON ur.id_usuario = u.id_usuario
+        LEFT JOIN rol r ON r.id_rol = ur.id_rol
+        WHERE u.id_usuario = ?
+        GROUP BY u.id_usuario
+        """,
+        (id_usuario,),
+    ).fetchone()
+    if fila is None:
+        return None
+    return fila["roles"].split("|") if fila["roles"] else []
+
+
 def crear(conn, nombre, email, password_hash, id_rol):
     cur = conn.execute(
         "INSERT INTO usuario (nombre, email, password_hash) VALUES (?, ?, ?)",

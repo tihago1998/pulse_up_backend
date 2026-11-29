@@ -66,6 +66,20 @@ Códigos posibles en `reglas_incumplidas`: `largo_minimo`, `largo_maximo`, `mayu
 `minuscula`, `numero`, `caracter_especial`, `sin_espacios`, `contiene_correo`. La regla vive en
 `pulseup/modules/auth/politica_contrasena.py`.
 
+### Seguridad de la API
+
+- **Límite de intentos**: 5 logins fallidos en 10 minutos bloquean ese correo 5 minutos
+  (`429 {"error": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."}`), aunque el
+  correo no exista. Un login correcto reinicia el contador. El registro admite 10 intentos por
+  hora por correo. Se guarda en la tabla `intento_acceso`.
+- **Sesión**: cada petición con token comprueba que el usuario exista (`401 {"error": "Sesión no
+  válida"}`) y usa sus roles actuales de la base.
+- **Correo**: se guarda en minúsculas y se compara sin distinguir mayúsculas.
+- **Nombre y correo**: el nombre tiene de 1 a 80 caracteres y no puede ser solo números; el
+  correo, de 5 a 254 y con forma `algo@algo.algo` (400 si no).
+- **Peticiones**: cuerpo máximo de 64 KB (413). El cuerpo debe ser un objeto JSON (400).
+- **Cabeceras**: `nosniff`, `no-referrer`, `Cache-Control: no-store` en `/api` y HSTS por https.
+
 ### Endpoints de ejercicio (requieren token)
 
 | Método | Ruta                          | Descripción                                          |

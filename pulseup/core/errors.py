@@ -34,6 +34,10 @@ class Conflicto(ErrorApp):
     status = 409
 
 
+class DemasiadosIntentos(ErrorApp):
+    status = 429
+
+
 def registrar_manejadores(app):
     @app.errorhandler(ErrorApp)
     def _error_app(error):
@@ -46,6 +50,10 @@ def registrar_manejadores(app):
     @app.errorhandler(405)
     def _metodo_no_permitido(_):
         return jsonify({"error": "Método no permitido"}), 405
+
+    @app.errorhandler(413)
+    def _demasiado_grande(_):
+        return jsonify({"error": "La petición es demasiado grande (máximo 64 KB)"}), 413
 
     @app.errorhandler(500)
     def _error_interno(_):

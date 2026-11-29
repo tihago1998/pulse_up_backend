@@ -2,11 +2,39 @@
 
 
 def buscar_por_email(conn, email):
-    return conn.execute("SELECT * FROM usuario WHERE email = ?", (email,)).fetchone()
+    """Usuarios cuyo correo coincide sin distinguir mayúsculas ni espacios a los lados.
+
+    `email` debe venir normalizado (minúsculas). Devuelve una lista: las cuentas antiguas pueden
+    tener el mismo correo con distintas mayúsculas (antes no se normalizaba). Primero la que
+    coincide exactamente y luego por antigüedad.
+    """
+    return conn.execute(
+        "SELECT * FROM usuario WHERE normalizar(email) = ? ORDER BY (email = ?) DESC, id_usuario",
+        (email, email),
+    ).fetchall()
 
 
 def buscar_por_id(conn, id_usuario):
     return conn.execute("SELECT * FROM usuario WHERE id_usuario = ?", (id_usuario,)).fetchone()
+
+
+def roles_si_existe(conn, id_usuario):
+    """Una sola consulta: la lista de roles actuales del usuario, o None si el usuario no existe.
+    Un usuario existente sin roles devuelve []."""
+    fila = conn.execute(
+        """
+        SELECT u.id_usuario, GROUP_CONCAT(r.nombre_rol, '|') AS roles
+        FROM usuario u
+        LEFT JOIN usuario_rol ur ON ur.id_usuario = u.id_usuario
+        LEFT JOIN rol r ON r.id_rol = ur.id_rol
+        WHERE u.id_usuario = ?
+        GROUP BY u.id_usuario
+        """,
+        (id_usuario,),
+    ).fetchone()
+    if fila is None:
+        return None
+    return fila["roles"].split("|") if fila["roles"] else []
 
 
 def crear(conn, nombre, email, password_hash, id_rol):
@@ -50,6 +78,10 @@ def roles_de_todos(conn):
     return resultado
 
 
+def contar_con_rol(conn, id_rol):
+    return conn.execute("SELECT COUNT(*) FROM usuario_rol WHERE id_rol = ?", (id_rol,)).fetchone()[0]
+
+
 def ids_de_roles_existentes(conn):
     return {f["id_rol"] for f in conn.execute("SELECT id_rol FROM rol").fetchall()}
 
@@ -89,7 +121,7 @@ def estadisticas(conn):
 
 def email_usado_por_otro(conn, email, id_usuario):
     fila = conn.execute(
-        "SELECT 1 FROM usuario WHERE email = ? AND id_usuario != ?", (email, id_usuario)
+        "SELECT 1 FROM usuario WHERE normalizar(email) = ? AND id_usuario != ?", (email, id_usuario)
     ).fetchone()
     return fila is not None
 

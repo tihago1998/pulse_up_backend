@@ -5,12 +5,19 @@ import jwt
 from flask import g, request
 
 from pulseup.core import roles as R
+from pulseup.core.database import conexion
 from pulseup.core.errors import NoAutenticado, Prohibido
 from pulseup.core.security import decodificar_token
+from pulseup.modules.usuarios import repository as usuarios_repo
 
 
 def requiere_token(f):
-    """La ruta solo la usa quien haya iniciado sesión. Deja `g.id_usuario` y `g.roles`."""
+    """La ruta solo la usa quien haya iniciado sesión. Deja `g.id_usuario` y `g.roles`.
+
+    Tras validar el JWT se consulta la base (una consulta): si el usuario ya no existe la sesión
+    no vale (401), y los roles son los ACTUALES de la base, no los guardados en el token. Así un
+    cambio de rol o una eliminación aplican al instante.
+    """
 
     @wraps(f)
     def decorador(*args, **kwargs):
@@ -23,8 +30,12 @@ def requiere_token(f):
             raise NoAutenticado("Token expirado")
         except jwt.InvalidTokenError:
             raise NoAutenticado("Token inválido")
+        with conexion() as conn:
+            roles = usuarios_repo.roles_si_existe(conn, payload["id_usuario"])
+        if roles is None:
+            raise NoAutenticado("Sesión no válida")
         g.id_usuario = payload["id_usuario"]
-        g.roles = payload["roles"]
+        g.roles = roles
         return f(*args, **kwargs)
 
     return decorador

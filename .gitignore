@@ -1,5 +1,7 @@
-# Secretos
+# Secretos (.env y variantes como .env.production; el ejemplo sí se versiona)
 .env
+.env.*
+!.env.example
 
 # Python
 venv/
@@ -9,7 +11,11 @@ __pycache__/
 
 # Bases de datos locales
 *.db
+*.sqlite
 *.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
 
 # Editor / sistema
 .vscode/

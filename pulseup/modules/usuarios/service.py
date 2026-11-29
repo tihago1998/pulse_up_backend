@@ -3,6 +3,7 @@ from pulseup.core import roles as R
 from pulseup.core.database import conexion
 from pulseup.core.errors import Conflicto, NoEncontrado, Prohibido, SolicitudInvalida
 from pulseup.core.security import hashear_password, password_correcta
+from pulseup.core.validacion import validar_email, validar_nombre
 from pulseup.modules.auth.politica_contrasena import validar_contrasena
 from pulseup.modules.perfil_fisico import repository as perfil_fisico_repo
 from pulseup.modules.plan import repository as plan_repo
@@ -25,6 +26,8 @@ def estadisticas():
 def asignar_roles(roles_solicitante, id_objetivo, role_ids):
     if not isinstance(role_ids, list) or not all(isinstance(r, int) and not isinstance(r, bool) for r in role_ids):
         raise SolicitudInvalida("role_ids debe ser una lista de números")
+    if not role_ids:
+        raise SolicitudInvalida("Debes asignar al menos un rol")
 
     with conexion() as conn:
         if repo.buscar_por_id(conn, id_objetivo) is None:
@@ -39,6 +42,16 @@ def asignar_roles(roles_solicitante, id_objetivo, role_ids):
                 raise Prohibido("Solo un SuperAdministrador puede modificar este rol")
             if R.ID_SUPERADMINISTRADOR in role_ids:
                 raise Prohibido("No tienes permisos para asignar ese rol")
+
+        # Nunca quedarse sin SuperAdministrador (nadie podría volver a eliminar usuarios ni nombrar otro)
+        if (
+            R.ID_SUPERADMINISTRADOR not in role_ids
+            and R.SUPERADMINISTRADOR in repo.roles_de_usuario(conn, id_objetivo)
+            and repo.contar_con_rol(conn, R.ID_SUPERADMINISTRADOR) <= 1
+        ):
+            raise SolicitudInvalida(
+                "No se puede quitar el rol al último SuperAdministrador: asigna antes ese rol a otro usuario"
+            )
 
         repo.reemplazar_roles(conn, id_objetivo, role_ids)
 
@@ -66,6 +79,8 @@ def ver_perfil(id_usuario):
 def editar_perfil(id_usuario, nombre, email):
     if not nombre or not email:
         raise SolicitudInvalida("Nombre y correo son obligatorios")
+    nombre = validar_nombre(nombre)
+    email = validar_email(email)
     with conexion() as conn:
         if repo.email_usado_por_otro(conn, email, id_usuario):
             raise Conflicto("Ese correo ya está en uso")

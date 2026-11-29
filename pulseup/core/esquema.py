@@ -197,6 +197,18 @@ TABLAS = [
         FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
     )
     """,
+    # Límite de intentos (login fallidos y registros) por correo normalizado. Vive en la base para
+    # que lo compartan todos los procesos del servidor. momento = segundos desde 1970 (UTC). Las
+    # filas de más de un día se purgan solas al anotar intentos nuevos.
+    """
+    CREATE TABLE IF NOT EXISTS intento_acceso (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        tipo TEXT NOT NULL,
+        clave TEXT NOT NULL,
+        momento REAL NOT NULL
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_intento_acceso ON intento_acceso (tipo, clave, momento)",
 ]
 
 

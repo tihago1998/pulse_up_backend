@@ -34,6 +34,10 @@ class Conflicto(ErrorApp):
     status = 409
 
 
+class DemasiadosIntentos(ErrorApp):
+    status = 429
+
+
 def registrar_manejadores(app):
     @app.errorhandler(ErrorApp)
     def _error_app(error):

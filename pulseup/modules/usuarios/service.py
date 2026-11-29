@@ -25,6 +25,8 @@ def estadisticas():
 def asignar_roles(roles_solicitante, id_objetivo, role_ids):
     if not isinstance(role_ids, list) or not all(isinstance(r, int) and not isinstance(r, bool) for r in role_ids):
         raise SolicitudInvalida("role_ids debe ser una lista de números")
+    if not role_ids:
+        raise SolicitudInvalida("Debes asignar al menos un rol")
 
     with conexion() as conn:
         if repo.buscar_por_id(conn, id_objetivo) is None:
@@ -39,6 +41,16 @@ def asignar_roles(roles_solicitante, id_objetivo, role_ids):
                 raise Prohibido("Solo un SuperAdministrador puede modificar este rol")
             if R.ID_SUPERADMINISTRADOR in role_ids:
                 raise Prohibido("No tienes permisos para asignar ese rol")
+
+        # Nunca quedarse sin SuperAdministrador (nadie podría volver a eliminar usuarios ni nombrar otro)
+        if (
+            R.ID_SUPERADMINISTRADOR not in role_ids
+            and R.SUPERADMINISTRADOR in repo.roles_de_usuario(conn, id_objetivo)
+            and repo.contar_con_rol(conn, R.ID_SUPERADMINISTRADOR) <= 1
+        ):
+            raise SolicitudInvalida(
+                "No se puede quitar el rol al último SuperAdministrador: asigna antes ese rol a otro usuario"
+            )
 
         repo.reemplazar_roles(conn, id_objetivo, role_ids)
 

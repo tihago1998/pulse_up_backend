@@ -69,6 +69,10 @@ def roles_de_todos(conn):
     return resultado
 
 
+def contar_con_rol(conn, id_rol):
+    return conn.execute("SELECT COUNT(*) FROM usuario_rol WHERE id_rol = ?", (id_rol,)).fetchone()[0]
+
+
 def ids_de_roles_existentes(conn):
     return {f["id_rol"] for f in conn.execute("SELECT id_rol FROM rol").fetchall()}
 

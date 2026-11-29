@@ -202,3 +202,9 @@ def test_empaquetar_sin_fotos_avisa(tmp_path):
 
 def test_el_zip_esta_ignorado_por_git():
     assert "fotos_ejercicios.zip" in (Path(config.RAIZ) / ".gitignore").read_text(encoding="utf-8")
+
+
+def test_gitignore_cubre_bases_y_archivos_de_entorno():
+    lineas = (Path(config.RAIZ) / ".gitignore").read_text(encoding="utf-8").splitlines()
+    for patron in (".env", ".env.*", "!.env.example", "*.db", "*.sqlite", "*.sqlite3", "*.db-journal", "*.db-wal"):
+        assert patron in lineas

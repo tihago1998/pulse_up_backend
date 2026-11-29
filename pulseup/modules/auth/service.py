@@ -2,7 +2,12 @@
 from pulseup.core import roles as R
 from pulseup.core.database import conexion
 from pulseup.core.errors import Conflicto, NoAutenticado, SolicitudInvalida
-from pulseup.core.security import generar_token, hashear_password, password_correcta
+from pulseup.core.security import (
+    gastar_tiempo_de_verificacion,
+    generar_token,
+    hashear_password,
+    password_correcta,
+)
 from pulseup.core.validacion import normalizar_email, validar_email, validar_nombre
 from pulseup.modules.auth.politica_contrasena import validar_contrasena
 from pulseup.modules.usuarios import repository as usuarios_repo
@@ -30,6 +35,9 @@ def iniciar_sesion(email, password):
     email = normalizar_email(email)
     with conexion() as conn:
         candidatos = usuarios_repo.buscar_por_email(conn, email) if email else []
+        if not candidatos:
+            # Correo inexistente: mismo costo que verificar una contraseña real
+            gastar_tiempo_de_verificacion(password)
         # Si hay cuentas antiguas con el mismo correo en distintas mayúsculas, entra la primera
         # cuya contraseña coincida (así ninguna cuenta existente deja de poder entrar)
         usuario = next(

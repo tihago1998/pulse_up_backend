@@ -6,6 +6,8 @@ from flask import current_app
 from werkzeug.security import check_password_hash, generate_password_hash
 
 HORAS_DE_VIDA_DEL_TOKEN = 24
+# Un token sin alguno de estos datos se rechaza aunque la firma sea válida
+CLAIMS_OBLIGATORIOS = ["exp", "id_usuario", "roles"]
 
 
 def hashear_password(password):
@@ -26,4 +28,6 @@ def generar_token(id_usuario, roles):
 
 
 def decodificar_token(token):
-    return jwt.decode(token, current_app.config["SECRET_KEY"], algorithms=["HS256"])
+    return jwt.decode(
+        token, current_app.config["SECRET_KEY"], algorithms=["HS256"], options={"require": CLAIMS_OBLIGATORIOS}
+    )

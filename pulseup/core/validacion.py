@@ -20,5 +20,14 @@ def exigir_fecha(texto, mensaje="Fecha inválida, usa el formato YYYY-MM-DD"):
 
 
 def cuerpo_json(request):
-    """El JSON de la petición, o un diccionario vacío si no llegó o está mal formado."""
-    return request.get_json(silent=True) or {}
+    """El JSON de la petición, o un diccionario vacío si no llegó, está mal formado o es null.
+
+    Si llega JSON válido que no es un objeto (lista, texto, número...) responde 400: los
+    servicios esperan un diccionario y antes eso terminaba en un 500.
+    """
+    datos = request.get_json(silent=True)
+    if datos is None:
+        return {}
+    if not isinstance(datos, dict):
+        raise SolicitudInvalida("El cuerpo debe ser un objeto JSON")
+    return datos

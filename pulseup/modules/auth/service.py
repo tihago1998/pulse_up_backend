@@ -21,6 +21,9 @@ def registrar(nombre, email, password):
 
 def iniciar_sesion(email, password):
     # Sin política de contraseñas a propósito: las contraseñas anteriores siguen sirviendo
+    if not isinstance(email, str) or not isinstance(password, str):
+        # Mismo mensaje que unas credenciales malas (antes un número terminaba en 500)
+        raise NoAutenticado("Correo o contraseña incorrectos")
     with conexion() as conn:
         usuario = usuarios_repo.buscar_por_email(conn, email) if email else None
         # Mismo mensaje si el correo no existe o la contraseña no coincide (por seguridad)

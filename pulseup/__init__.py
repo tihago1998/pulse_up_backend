@@ -5,6 +5,7 @@ import sqlite3
 from flask import Flask
 
 from config import cargar_config
+from pulseup.core.cabeceras import registrar_cabeceras_seguridad
 from pulseup.core.cors import registrar_cors
 from pulseup.core.errors import registrar_manejadores
 from pulseup.core.esquema import crear_esquema, sembrar_roles
@@ -43,5 +44,6 @@ def create_app(overrides=None):
 
     registrar_manejadores(app)
     registrar_cors(app)
+    registrar_cabeceras_seguridad(app)
     inicializar_base_de_datos(app.config["DB_NAME"])
     return app

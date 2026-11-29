@@ -3,6 +3,7 @@ from pulseup.core import roles as R
 from pulseup.core.database import conexion
 from pulseup.core.errors import Conflicto, NoEncontrado, Prohibido, SolicitudInvalida
 from pulseup.core.security import hashear_password, password_correcta
+from pulseup.core.validacion import validar_email, validar_nombre
 from pulseup.modules.auth.politica_contrasena import validar_contrasena
 from pulseup.modules.perfil_fisico import repository as perfil_fisico_repo
 from pulseup.modules.plan import repository as plan_repo
@@ -78,6 +79,8 @@ def ver_perfil(id_usuario):
 def editar_perfil(id_usuario, nombre, email):
     if not nombre or not email:
         raise SolicitudInvalida("Nombre y correo son obligatorios")
+    nombre = validar_nombre(nombre)
+    email = validar_email(email)
     with conexion() as conn:
         if repo.email_usado_por_otro(conn, email, id_usuario):
             raise Conflicto("Ese correo ya está en uso")

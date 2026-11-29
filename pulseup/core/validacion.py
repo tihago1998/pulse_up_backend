@@ -1,4 +1,5 @@
 """Validaciones pequeñas que comparten varios módulos."""
+import re
 from datetime import datetime
 
 from pulseup.core.errors import SolicitudInvalida
@@ -17,6 +18,37 @@ def exigir_fecha(texto, mensaje="Fecha inválida, usa el formato YYYY-MM-DD"):
     if not fecha_valida(texto):
         raise SolicitudInvalida(mensaje)
     return texto
+
+
+NOMBRE_MAX = 80
+EMAIL_MIN = 5
+EMAIL_MAX = 254
+# Simple a propósito: algo@algo.algo, sin espacios ni una segunda @
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def validar_nombre(valor):
+    """Nombre de usuario: texto, sin espacios a los lados, 1 a 80 caracteres y no solo números."""
+    if not isinstance(valor, str):
+        raise SolicitudInvalida("El nombre debe ser un texto")
+    nombre = valor.strip()
+    if not 1 <= len(nombre) <= NOMBRE_MAX:
+        raise SolicitudInvalida(f"El nombre debe tener entre 1 y {NOMBRE_MAX} caracteres")
+    if all(c.isdigit() or c.isspace() for c in nombre):
+        raise SolicitudInvalida("El nombre no puede ser solo números")
+    return nombre
+
+
+def validar_email(valor):
+    """Correo: texto, sin espacios a los lados, 5 a 254 caracteres y con forma algo@algo.algo."""
+    if not isinstance(valor, str):
+        raise SolicitudInvalida("El correo debe ser un texto")
+    email = valor.strip()
+    if not EMAIL_MIN <= len(email) <= EMAIL_MAX:
+        raise SolicitudInvalida(f"El correo debe tener entre {EMAIL_MIN} y {EMAIL_MAX} caracteres")
+    if not _EMAIL.match(email):
+        raise SolicitudInvalida("El correo no es válido (ejemplo: nombre@correo.com)")
+    return email
 
 
 def cuerpo_json(request):

@@ -8,7 +8,7 @@ sequenceDiagram
 
     AD->>A: Abre "Administrar usuarios" desde el menú de perfil<br/>(el botón solo se muestra a los roles de administración)
     A->>API: GET /api/users/ y GET /api/users/stats<br/>Authorization: Bearer token
-    API->>MW: Valida el token y el rol
+    API->>MW: Valida el token y consulta en la base el usuario y sus roles actuales
     alt Tiene permiso
         MW-->>API: OK
         API->>DB: Lista de usuarios con sus roles y conteo por rol
@@ -23,7 +23,7 @@ sequenceDiagram
     opt Cambiar rol
         AD->>A: Elige "Hacer admin" o "Quitar admin"
         A->>API: PUT /api/users/{id}/roles {role_ids}
-        Note over API: Un Administrador no modifica a otros<br/>Administradores ni asigna SuperAdministrador
+        Note over API: Un Administrador no modifica a otros Administradores ni asigna SuperAdministrador.<br/>Lista vacía → 400. No se quita el rol al último SuperAdministrador → 400
         API->>DB: Reemplaza los roles del usuario
         API-->>A: {message}
         A-->>AD: Refresca la lista

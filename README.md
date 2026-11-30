@@ -23,6 +23,9 @@ token y permisos por rol, validados siempre en el servidor.
   pasos, respiración, errores comunes y variantes en español; rutinas plantilla y propias.
 - Plan semanal con regla de descanso muscular de 48 h, rutina del día y calendario con racha.
 - Perfil físico (fecha de nacimiento, sexo, peso, estatura y nivel), base para recomendar cargas.
+- Calorías aproximadas del entrenamiento por ejercicio y por día (MET × peso × horas).
+- Seguridad: contraseñas con hash scrypt y política de complejidad, bloqueo por intentos fallidos,
+  roles verificados en la base en cada petición, cabeceras de seguridad y límite de tamaño de petición.
 
 ## Estado de los módulos
 
@@ -332,7 +335,7 @@ copy .env.example .env
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Pega la clave generada en `PULSEUP_SECRET_KEY` dentro de `.env`. Ese archivo no se sube al repositorio. Si falta la clave, la aplicación no arranca y muestra un mensaje indicándolo.
+Pega la clave generada en `PULSEUP_SECRET_KEY` dentro de `.env`. Ese archivo no se sube al repositorio. En producción, si falta la clave (o es corta o de ejemplo), la aplicación no arranca y muestra un mensaje indicándolo; en desarrollo arranca con una clave de desarrollo y una advertencia.
 
 | Variable             | Obligatoria | Descripción                                            |
 | -------------------- | ----------- | ------------------------------------------------------ |
@@ -397,11 +400,10 @@ tests/                 Pruebas del contrato de la API
 
 ## Autores
 
-- Santiago Varela Peña: desarrollador full stack, líder del proyecto
-- Sebastián Navarro López: desarrollador full stack
+- Santiago Varela Peña: líder del proyecto y desarrollador full stack (backend y aplicación Android)
 
-Aprendices ADSO SENA, Ficha 3223873. Las responsabilidades son compartidas
-entre backend y aplicación Android.
+Aprendiz ADSO SENA, Ficha 3223873. El proyecto se inició con dos integrantes; el segundo se retiró
+del programa en noviembre de 2026.
 
 ## Licencia
 

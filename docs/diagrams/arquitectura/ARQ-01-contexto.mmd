@@ -1,0 +1,19 @@
+flowchart LR
+    U["Usuario<br/>(persona que entrena)"]
+    AD["Administrador /<br/>SuperAdministrador"]
+    subgraph PU["Sistema PulseUp"]
+        APP["App Android<br/>PulseUp 1.1.0"]
+        API["API REST<br/>PulseUp"]
+    end
+    YT["YouTube<br/>(canales de entrenamiento)"]
+    FX["free-exercise-db<br/>(fotos del catálogo,<br/>importadas una vez)"]
+    GH["GitHub<br/>(código y Releases del APK)"]
+    PA["PythonAnywhere<br/>(alojamiento HTTPS)"]
+
+    U -->|"Entrena, arma su plan,<br/>marca cada día"| APP
+    AD -->|"Administra usuarios y roles"| APP
+    APP -->|"HTTPS + JSON<br/>(token JWT)"| API
+    APP -.->|"Abre enlaces<br/>(navegador o app de YouTube)"| YT
+    FX -.->|"Importación de fotos<br/>(herramienta de desarrollo)"| API
+    GH -.->|"Descarga del APK<br/>(código QR del póster)"| U
+    PA ---|"aloja"| API

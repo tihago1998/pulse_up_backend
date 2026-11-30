@@ -1,0 +1,34 @@
+flowchart TB
+    subgraph CEL["Teléfono Android"]
+        subgraph APP["App PulseUp (Kotlin, Jetpack Compose)"]
+            PRES["presentation<br/>Pantallas Compose + ViewModel (StateFlow)"]
+            DOM["domain<br/>Modelos y reglas de la app"]
+            DATA["data<br/>Retrofit + OkHttp, repositorios, mapeadores, sesión en memoria"]
+            DI["di<br/>Dependencias.kt"]
+            PRES --> DOM
+            PRES --> DATA
+            DATA --> DOM
+            DI -.-> PRES
+            DI -.-> DATA
+        end
+        PREF[("SharedPreferences<br/>última hora de sueño")]
+        PRES --> PREF
+    end
+
+    subgraph SRV["Servidor (PythonAnywhere, HTTPS)"]
+        subgraph API["API Flask (wsgi.py)"]
+            RUT["routes<br/>HTTP, token y rol"]
+            SER["service<br/>reglas de negocio"]
+            REP["repository<br/>SQL con parámetros"]
+            COR["core<br/>auth, seguridad, errores,<br/>cabeceras, esquema, semillas"]
+            RUT --> SER --> REP
+            RUT -.-> COR
+            SER -.-> COR
+        end
+        DB[("SQLite<br/>pulseup.db (15 tablas)")]
+        FOT["static/ejercicios<br/>fotos del catálogo"]
+        REP --> DB
+    end
+
+    DATA -->|"HTTPS + JSON<br/>Authorization: Bearer"| RUT
+    PRES -->|"Coil: carga de fotos"| FOT

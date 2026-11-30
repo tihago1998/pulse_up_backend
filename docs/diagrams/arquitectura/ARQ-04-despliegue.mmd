@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph T["Teléfono Android (minSdk 24)"]
+        APK["PulseUp-v1.1.0.apk<br/>firmado, allowBackup desactivado"]
+    end
+    subgraph GHB["GitHub"]
+        REL["Releases v1.1.0<br/>APK (código QR)"]
+        REPO["Repositorios<br/>app y backend (ramas dev y main)"]
+    end
+    subgraph PAW["PythonAnywhere (plan gratuito)"]
+        WEB["Web app Flask<br/>HTTPS forzado<br/>santiago98.pythonanywhere.com"]
+        VENV["virtualenv<br/>requirements.txt"]
+        BD[("~/pulseup-data/pulseup.db")]
+        BK[("respaldos .db<br/>copia manual")]
+        PH["static/ejercicios<br/>fotos"]
+    end
+    PC["Computador del desarrollador<br/>(VS Code, Android Studio)"]
+
+    REL -->|"instala"| APK
+    APK -->|"HTTPS"| WEB
+    WEB --> BD
+    WEB --> PH
+    BD -.->|"cp"| BK
+    PC -->|"git push / PR"| REPO
+    REPO -->|"git pull + Reload"| WEB
+    WEB --- VENV

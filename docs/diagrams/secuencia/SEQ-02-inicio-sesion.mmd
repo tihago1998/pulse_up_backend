@@ -8,23 +8,30 @@ sequenceDiagram
 
     U->>A: Ingresa correo y contraseña
     A->>API: POST /api/auth/login<br/>{email, password}
-    API->>DB: Busca usuario por correo y sus roles
-    DB-->>API: Usuario + hash de contraseña + roles
-    API->>API: Compara la contraseña con el hash
-    alt Credenciales correctas
-        API->>API: Genera token JWT (vigencia de 24 h)
-        API-->>A: 200 {token, usuario{id_usuario, nombre, email, roles}}
-        A->>S: iniciarSesion(token, usuario)<br/>y elige una frase motivadora nueva
-        A-->>U: Navega al Home
-    else Credenciales incorrectas (401)
-        API-->>A: {error: "Correo o contraseña incorrectos"}
-        A-->>U: Muestra "Correo o contraseña incorrectos"
+    API->>DB: Cuenta intentos fallidos recientes del correo
+    alt 5 fallos en los últimos 10 minutos (429)
+        API-->>A: {error: "Demasiados intentos. Espera unos minutos..."}
+        A-->>U: Muestra el mensaje (aunque la contraseña sea correcta)
+    else Dentro del límite
+        API->>DB: Busca usuario por correo (sin distinguir mayúsculas) y sus roles
+        DB-->>API: Usuario + hash de contraseña + roles
+        API->>API: Compara la contraseña con el hash<br/>(con hash ficticio si el correo no existe)
+        alt Credenciales correctas
+            API->>API: Genera token JWT (HS256, vigencia de 24 h)
+            API-->>A: 200 {token, usuario{id_usuario, nombre, email, roles}}
+            A->>S: iniciarSesion(token, usuario)<br/>y elige una frase motivadora nueva
+            A-->>U: Navega al Home
+        else Credenciales incorrectas (401)
+            API->>DB: Registra el intento fallido
+            API-->>A: {error: "Correo o contraseña incorrectos"}
+            A-->>U: Muestra "Correo o contraseña incorrectos"
+        end
     end
 
     opt Cerrar sesión
         U->>A: Menú de perfil → "Cerrar sesión"
         A-->>U: Pide confirmación
         U->>A: Confirma
-        A->>S: cerrarSesion() borra token y usuario
+        A->>S: cerrarSesion() borra token y usuario<br/>(el servidor no revoca el token: no hay endpoint de logout)
         A-->>U: Vuelve al inicio de sesión
     end

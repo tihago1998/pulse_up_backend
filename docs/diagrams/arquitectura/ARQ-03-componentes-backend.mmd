@@ -1,0 +1,31 @@
+flowchart TB
+    RUT["routes de cada módulo<br/>(HTTP, validación de token y rol)"]
+    subgraph MOD["pulseup/modules (cada uno: routes → service → repository)"]
+        direction LR
+        AUTH["auth<br/>registro, login,<br/>límite de intentos,<br/>política de contraseñas"]
+        USU["usuarios<br/>perfil, roles,<br/>administración"]
+        EJE["ejercicios<br/>catálogo, filtros,<br/>créditos"]
+        RUTI["rutinas<br/>plantillas y propias"]
+        PLAN["plan<br/>plan semanal, calendario,<br/>cumplimiento y racha"]
+        PF["perfil_fisico"]
+        REC["recomendaciones<br/>series, repeticiones,<br/>descanso y peso"]
+        CAL["calorias<br/>(solo servicio, sin rutas)"]
+    end
+    subgraph CORE["pulseup/core (transversal)"]
+        direction LR
+        SEG["security<br/>hash scrypt, JWT HS256"]
+        ACC["auth<br/>requiere_token,<br/>roles desde la base"]
+        ERR["errors<br/>ErrorApp → JSON"]
+        HDR["cabeceras y cors"]
+        ESQ["esquema y semillas<br/>creación y migración aditiva"]
+    end
+    DB[("SQLite · pulseup.db")]
+
+    RUT --> MOD
+    MOD --> CORE
+    MOD --> DB
+    CORE --> DB
+    EJE -.->|"usa"| REC
+    EJE -.->|"usa"| CAL
+    PLAN -.->|"usa"| CAL
+    REC -.->|"usa"| PF

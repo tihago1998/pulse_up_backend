@@ -1,8 +1,8 @@
 # Documentación de PulseUp
 
 **PulseUp: aplicación móvil de entrenamiento con plan semanal**  
-Santiago Varela Peña y Sebastián Navarro López · Tecnología en Análisis y Desarrollo de Software, SENA · Ficha 3223873  
-Versión de la documentación: **2.0 — 24 de noviembre de 2026**
+Santiago Varela Peña · Tecnología en Análisis y Desarrollo de Software, SENA · Ficha 3223873  
+Versión de la documentación: **2.1 — 29 de noviembre de 2026**
 
 Esta carpeta reúne, en orden, la documentación del proyecto y sus diagramas. Todo está alineado con lo que la aplicación hace hoy: cada historia de usuario indica si está *implementada*, *parcial*, *planeada* o *retirada*.
 
@@ -19,6 +19,7 @@ Esta carpeta reúne, en orden, la documentación del proyecto y sus diagramas. T
 7. [Referencias](#7-referencias)
 8. [Diagramas históricos](#8-diagramas-historicos)
 9. [Cómo se mantiene esta documentación](#9-como-se-mantiene-esta-documentacion)
+10. [Arquitectura y datos](#10-arquitectura-y-datos)
 
 ## 1. Documentos del proyecto
 
@@ -26,7 +27,11 @@ Esta carpeta reúne, en orden, la documentación del proyecto y sus diagramas. T
 |---|---|---|---|
 | **DOC-01** Formulación y constitución | Contexto, objetivos, alcance, entregables, equipo, recursos, cronograma y riesgos | [Markdown](DOC-01.%20Formulaci%C3%B3n%20y%20Constituci%C3%B3n%20del%20Proyecto_PulseUp.md) | [Word](DOC-01.%20Formulaci%C3%B3n%20y%20Constituci%C3%B3n%20del%20Proyecto_PulseUp.docx) |
 | **DOC-02** Gestión de interesados | Interesados, encuesta (anónima), matriz de interés e influencia, comunicación y riesgos | [Markdown](DOC-02.%20Gesti%C3%B3n%20de%20Interesados%20y%20del%20Proyecto_PulseUp.md) | [Word](DOC-02.%20Gesti%C3%B3n%20de%20Interesados%20y%20del%20Proyecto_PulseUp.docx) |
-| **DOC-03** Alcance y requisitos | Requisitos funcionales y no funcionales, reglas de negocio, 43 historias de usuario con su estado, trazabilidad y limitaciones conocidas | [Markdown](DOC-03.%20Alcance%20y%20Especificaci%C3%B3n%20de%20Requisitos_PulseUp.md) | [Word](DOC-03.%20Alcance%20y%20Especificaci%C3%B3n%20de%20Requisitos_PulseUp.docx) |
+| **DOC-03** Alcance y requisitos | Requisitos funcionales y no funcionales, reglas de negocio, 48 historias de usuario con su estado, trazabilidad y limitaciones conocidas | [Markdown](DOC-03.%20Alcance%20y%20Especificaci%C3%B3n%20de%20Requisitos_PulseUp.md) | [Word](DOC-03.%20Alcance%20y%20Especificaci%C3%B3n%20de%20Requisitos_PulseUp.docx) |
+| **DOC-06** Arquitectura, datos y diseño técnico | Contexto, contenedores, componentes, datos, API, seguridad, despliegue, decisiones y riesgos técnicos | [Markdown](DOC-06.%20Arquitectura%2C%20Datos%20y%20Dise%C3%B1o%20T%C3%A9cnico_PulseUp.md) | [Word](DOC-06.%20Arquitectura%2C%20Datos%20y%20Dise%C3%B1o%20T%C3%A9cnico_PulseUp.docx) |
+| **ADR** Decisiones arquitectónicas | Doce decisiones con contexto, decisión y consecuencias | [Markdown](adr/registro-de-decisiones.md) | — |
+| **Diccionario de datos** | Las 15 tablas con tipos, claves, restricciones y validaciones | [Markdown](diagrams/datos/DICCIONARIO-DE-DATOS.md) | — |
+| **Guía de despliegue y operación** | Instalación en PythonAnywhere, respaldo, rollback y primer SuperAdministrador | [Markdown](DESPLIEGUE.md) | — |
 
 ## 2. El producto en una página
 
@@ -37,9 +42,9 @@ PulseUp ayuda a entrenar con orden. El usuario completa su perfil físico, explo
 | Aplicación | Android nativo: Kotlin, Jetpack Compose, Retrofit y Coil |
 | API | Python, Flask, en capas (rutas, servicio y repositorio) |
 | Base de datos | SQLite, con esquema aditivo y semillas idempotentes |
-| Pruebas | 340 en el backend y 174 en la aplicación |
+| Pruebas | 648 en el backend y 284 en la aplicación |
 
-**Estado de las 43 historias y tareas:** 20 implementadas, 10 parciales, 12 planeadas y 1 retirada. Lo planeado (notificaciones, sesión guiada, resumen semanal completo, administración del catálogo) está identificado en DOC-03.
+**Estado de las 48 historias y tareas:** 25 implementadas, 11 parciales, 11 planeadas y 1 retirada. Lo planeado (notificaciones, sesión guiada, resumen semanal completo, administración del catálogo) está identificado en DOC-03. La versión 2.1 incorpora Bienestar, las calorías aproximadas y las mejoras de seguridad de noviembre.
 
 ## 3. Diagramas de casos de uso
 
@@ -218,3 +223,37 @@ Los diagramas de la primera versión (aplicación de hábitos) se conservan en [
 - El caso de uso se escribe en Graphviz (`.dot`) y se exporta con `dot -Tpng`.
 - Los BPMN se entregan como `.bpmn` (editable en [bpmn.io](https://demo.bpmn.io/)) y PNG.
 - Al cambiar el comportamiento de la app, se actualiza primero el estado de la historia en DOC-03 y después el diagrama afectado.
+
+## 10. Arquitectura y datos
+
+Versión 2.1. Cada diagrama tiene su fuente Mermaid (`.mmd`) junto a la imagen. Se explican en [DOC-06](DOC-06.%20Arquitectura%2C%20Datos%20y%20Dise%C3%B1o%20T%C3%A9cnico_PulseUp.md).
+
+### ARQ-01 · Contexto del sistema
+
+![Contexto del sistema](diagrams/arquitectura/ARQ-01-contexto.png)
+
+Fuente: [`ARQ-01-contexto.mmd`](diagrams/arquitectura/ARQ-01-contexto.mmd)
+
+### ARQ-02 · Contenedores
+
+![Contenedores](diagrams/arquitectura/ARQ-02-contenedores.png)
+
+Fuente: [`ARQ-02-contenedores.mmd`](diagrams/arquitectura/ARQ-02-contenedores.mmd)
+
+### ARQ-03 · Componentes del backend
+
+![Componentes del backend](diagrams/arquitectura/ARQ-03-componentes-backend.png)
+
+Fuente: [`ARQ-03-componentes-backend.mmd`](diagrams/arquitectura/ARQ-03-componentes-backend.mmd)
+
+### ARQ-04 · Despliegue
+
+![Despliegue](diagrams/arquitectura/ARQ-04-despliegue.png)
+
+Fuente: [`ARQ-04-despliegue.mmd`](diagrams/arquitectura/ARQ-04-despliegue.mmd)
+
+### DAT-01 · Modelo entidad-relación
+
+![Modelo entidad-relación](diagrams/datos/DAT-01-modelo-entidad-relacion.png)
+
+Fuente: [`DAT-01-modelo-entidad-relacion.mmd`](diagrams/datos/DAT-01-modelo-entidad-relacion.mmd) · Detalle: [`DICCIONARIO-DE-DATOS.md`](diagrams/datos/DICCIONARIO-DE-DATOS.md)

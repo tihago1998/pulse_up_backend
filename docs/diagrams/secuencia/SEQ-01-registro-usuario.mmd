@@ -8,17 +8,22 @@ sequenceDiagram
     U->>A: Ingresa nombre, correo, contraseña y su confirmación
     A->>A: Valida campos no vacíos, contraseña de 8 o más<br/>caracteres y que ambas contraseñas coincidan
     A->>API: POST /api/auth/register<br/>{nombre, email, password}
-    API->>DB: Verifica si el correo ya existe
+    API->>API: Valida nombre (1-80), correo (formato, 5-254)<br/>y política de contraseñas y normaliza el correo
+    API->>DB: Cuenta intentos de registro del correo (máx. 10 por hora)
     DB-->>API: Resultado
-    alt Correo disponible
-        API->>DB: Inserta usuario (contraseña con hash) con rol Usuario
+    alt Correo disponible y datos válidos
+        API->>DB: Verifica si el correo ya existe
+        API->>DB: Inserta usuario (contraseña con hash scrypt) con rol Usuario
         DB-->>API: id_usuario
         API-->>A: 201 {message, id_usuario}
         A-->>U: Muestra registro exitoso y vuelve al inicio de sesión
     else Correo ya registrado (409)
         API-->>A: {error}
         A-->>U: "Ese correo ya está registrado"
-    else Faltan campos (400)
-        API-->>A: {error}
-        A-->>U: "Faltan datos requeridos"
+    else Datos inválidos (400)
+        API-->>A: {error, reglas_incumplidas}
+        A-->>U: Muestra el mensaje del servidor
+    else Demasiados intentos (429)
+        API-->>A: {error: "Demasiados intentos..."}
+        A-->>U: Muestra el mensaje del servidor
     end

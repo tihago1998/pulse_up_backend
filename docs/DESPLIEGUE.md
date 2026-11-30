@@ -42,7 +42,7 @@ En el panel, abre **Consoles → Bash** y ejecuta:
 cd ~
 git clone https://github.com/tihago1998/pulse_up_backend.git pulseup-backend
 cd pulseup-backend
-git checkout main        # o la rama que vayas a desplegar
+git checkout main        # la rama estable; main debe estar al día con dev (se actualiza por pull request)
 ```
 
 Si el repositorio es privado, GitHub pedirá un token de acceso personal en lugar de la contraseña.
@@ -198,6 +198,70 @@ cp ~/pulseup-data/pulseup.db ~/pulseup-data/pulseup-$(date +%F).db
 ```
 
 Si cambian las fotos, vuelve a subir el zip (paso 5) y corre `python -m tools.importar_catalogo`.
+
+## 11. Respaldo y restauración
+
+La base es un único archivo (`~/pulseup-data/pulseup.db`). Haz una copia **antes de cada actualización** y,
+mientras el servidor esté en uso, cada semana. Guarda además una copia fuera del servidor (descárgala
+desde la pestaña Files de PythonAnywhere).
+
+```bash
+cp ~/pulseup-data/pulseup.db ~/pulseup-data/respaldo-$(date +%F).db
+```
+
+Para restaurar, copia el respaldo sobre el archivo `pulseup.db` y pulsa **Reload** en la pestaña Web:
+
+```bash
+cp ~/pulseup-data/respaldo-AAAA-MM-DD.db ~/pulseup-data/pulseup.db
+```
+
+## 12. Volver a una versión anterior (rollback)
+
+Si una actualización falla, vuelve al commit anterior y recarga:
+
+```bash
+cd ~/pulseup-backend
+git log --oneline -5          # elige el commit anterior
+git checkout <hash-del-commit>
+```
+
+Después pulsa **Reload** en la pestaña Web. El esquema de la base es aditivo: las tablas o columnas
+nuevas que haya creado la versión más reciente quedan sin usarse y no estorban. Si hiciste una copia
+antes de actualizar, solo hace falta restaurarla si se dañaron datos. Para volver a la rama normal:
+`git checkout main` (o `dev`) y `git pull`.
+
+## 13. Crear el primer SuperAdministrador
+
+Todo usuario nuevo nace con el rol Usuario y no hay un comando para crear administradores. Primero
+registra la cuenta desde la app o con curl. Después, en una consola Bash del servidor, asígnale el
+rol 3 (SuperAdministrador) sobre la base real:
+
+```bash
+cd ~/pulseup-backend
+source ~/.virtualenvs/pulseup/bin/activate
+python3 - <<'EOF'
+import sqlite3, os
+db = os.path.expanduser("~/pulseup-data/pulseup.db")
+correo = "tu-correo@ejemplo.com"      # el correo con el que te registraste
+con = sqlite3.connect(db)
+con.execute("INSERT OR IGNORE INTO usuario_rol (id_usuario, id_rol) "
+            "SELECT id_usuario, 3 FROM usuario WHERE email = ?", (correo.lower(),))
+con.commit()
+print(con.execute("SELECT u.email, r.nombre_rol FROM usuario u JOIN usuario_rol ur "
+                  "ON ur.id_usuario = u.id_usuario JOIN rol r ON r.id_rol = ur.id_rol "
+                  "WHERE u.email = ?", (correo.lower(),)).fetchall())
+con.close()
+EOF
+```
+
+Los roles son 1 Administrador, 2 Usuario y 3 SuperAdministrador. El cambio se aplica de inmediato:
+el servidor lee los roles de la base en cada petición. Las cuentas siguientes se administran desde la app.
+
+## 14. Dónde ver los registros (logs)
+
+En PythonAnywhere, en la pestaña Web: **Error log** (excepciones) y **Server log** (accesos). La aplicación
+no define un sistema de logs propio; solo emite dos advertencias de configuración y el importador de fotos
+escribe `pulseup/static/ejercicios/errores_importacion.log`.
 
 ## Referencia de variables
 

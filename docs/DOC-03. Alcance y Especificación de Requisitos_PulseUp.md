@@ -1,9 +1,9 @@
 # DOC-03. Alcance y especificación de requisitos — PulseUp
 
 **Proyecto:** PulseUp — aplicación Android de entrenamiento con plan semanal  
-**Autores:** Santiago Varela Peña y Sebastián Navarro López  
+**Autor:** Santiago Varela Peña  
 **Programa:** Tecnología en Análisis y Desarrollo de Software, SENA — Ficha 3223873  
-**Versión:** 2.0 — 24 de noviembre de 2026 (alineada con la implementación; auditoría del backend y de la app)
+**Versión:** 2.1 — 29 de noviembre de 2026 (alineada con la implementación 1.1.0; auditorías de seguridad, Bienestar y calorías incorporadas)
 
 ---
 
@@ -19,6 +19,7 @@
 8. [Limitaciones conocidas](#8-limitaciones-conocidas)
 9. [Fuera del alcance](#9-fuera-del-alcance)
 10. [Referencias](#10-referencias)
+11. [Control de cambios](#11-control-de-cambios)
 
 ---
 
@@ -30,15 +31,15 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 
 ## 2. Alcance
 
-**Dentro del alcance:** cuentas y roles; catálogo de 150 ejercicios con imágenes; perfil físico y recomendación personalizada; rutinas propias y plantillas; plan semanal con aviso de descanso muscular; calendario, racha y marcado diario; mensajes motivadores.
+**Dentro del alcance:** cuentas y roles; catálogo de 150 ejercicios con imágenes; perfil físico y recomendación personalizada; calorías aproximadas del entrenamiento; rutinas propias y plantillas; plan semanal con aviso de descanso muscular; calendario, racha y marcado diario; mensajes motivadores; sección Bienestar (calculadora de sueño, consejos y videos); medidas de seguridad de acceso.
 
-**Planeado:** notificaciones, sesión guiada con temporizador, resumen semanal completo, administración del catálogo desde la app y endurecimiento de seguridad.
+**Planeado:** notificaciones, sesión guiada con temporizador, resumen semanal completo, administración del catálogo desde la app y el resto del endurecimiento de seguridad (revocación de tokens, ver sección 8).
 
 ## 3. Requisitos funcionales
 
 | ID | Requisito | Historias | Estado |
 |---|---|---|---|
-| RF-001 | Registro, inicio y cierre de sesión con correo y contraseña; edición del perfil y de la contraseña. | HU001–HU003 | Implementado (con limitaciones) |
+| RF-001 | Registro, inicio de sesión con correo y contraseña; cierre de sesión (solo en la app: el servidor no revoca tokens); edición del perfil y de la contraseña. | HU001–HU003 | Implementado (con limitaciones) |
 | RF-002 | Roles Usuario, Administrador y SuperAdministrador con permisos diferenciados; administración de usuarios. | HU004–HU006 | Implementado (con limitaciones) |
 | RF-003 | Catálogo de 150 ejercicios con fotos, búsqueda y filtros por lugar de entrenamiento, músculo, equipo y nivel. | HU009, HU010, HU031, HU032 | Implementado |
 | RF-015 | Créditos de las imágenes y vista del inicio con la semana y la tarjeta «Hoy toca». | HU036, HU037 | Implementado |
@@ -53,16 +54,18 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 | RF-012 | Notificaciones de recordatorio y de día incumplido, configurables. | HU023–HU025 | Planeado (Sprint 2) |
 | RF-013 | Sesión guiada de entrenamiento con temporizador y registro de series. | HU015 | Planeado (Sprint 2) |
 | RF-014 | Administración del catálogo y de las plantillas desde la aplicación. | HU007, HU008 | Planeado (futuro) |
+| RF-016 | Bienestar: calculadora de horas para dormir y despertar, consejos para dormir mejor y videos y enlaces de entrenamiento. Funciona en la app, sin llamadas a la API. | HU038–HU041 | Implementado |
+| RF-017 | Calorías aproximadas del entrenamiento (por ejercicio y por día), mostradas como estimación. | HU042 | Implementado |
 
 ## 4. Requisitos no funcionales
 
 | ID | Categoría | Descripción |
 |---|---|---|
-| RNF-001 | Seguridad | Las contraseñas se almacenan cifradas; la API usa tokens con expiración de 24 horas y control de acceso por rol (respuesta 403). Las limitaciones conocidas se listan en la sección 8. |
-| RNF-002 | Rendimiento y livianidad | La aplicación debe ser liviana y responder con fluidez en un teléfono Android de gama media. El catálogo se entrega paginado y las imágenes se cargan de forma diferida con caché. |
+| RNF-001 | Seguridad | Las contraseñas se almacenan con hash (scrypt) y nunca se devuelven; política de contraseñas (8 a 64 caracteres con mayúscula, minúscula, número y carácter especial). La API usa tokens JWT de 24 horas y control de acceso por rol (403); el usuario y sus roles se consultan en la base en cada petición. Bloqueo de 5 minutos tras 5 intentos fallidos de inicio de sesión en 10 minutos (429), cuerpo máximo de 64 KB (413), cabeceras de seguridad y HTTPS en el servidor público. La app no permite copias de seguridad automáticas (allowBackup desactivado). Limitaciones vigentes en la sección 8. |
+| RNF-002 | Rendimiento y livianidad | La aplicación debe ser liviana y responder con fluidez en un teléfono Android de gama media. El catálogo se puede paginar (con limit, offset o formato=paginado; sin ellos se devuelven los 150 ejercicios) y las imágenes se cargan de forma diferida con caché. |
 | RNF-003 | Usabilidad | Interfaz en español con mensajes de error claros; las credenciales incorrectas no revelan cuál dato falló. Tiempo de espera de red de 30 s para conectar y 30 s para leer. |
 | RNF-004 | Compatibilidad | Aplicación Android nativa (Kotlin y Jetpack Compose) que consume una API REST propia. |
-| RNF-005 | Mantenibilidad | Backend en capas (rutas, servicio, repositorio); cambios de base de datos aditivos y semillas idempotentes; 340 pruebas automáticas en el backend y 174 en la app. |
+| RNF-005 | Mantenibilidad | Backend en capas (rutas, servicio, repositorio); cambios de base de datos aditivos y semillas idempotentes; 648 pruebas automáticas en el backend y 284 en la app. |
 | RNF-006 | Zona horaria | El corte del día se calcula en la zona horaria configurada en el servidor (America/Bogota por defecto). |
 | RNF-007 | Licenciamiento de contenido | Las imágenes del catálogo provienen del repositorio free-exercise-db (licencia Unlicense) y sus créditos se publican en la API y en la documentación. |
 
@@ -82,7 +85,7 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 
 ## 6. Historias de usuario y estado
 
-**Resumen:** Implementada: 20, Parcial: 10, Planeada: 12, Retirada: 1. Total: 43 (incluye tareas técnicas).
+**Resumen:** Implementada: 25, Parcial: 11, Planeada: 11, Retirada: 1. Total: 48 (incluye tareas técnicas).
 
 | Estado | Significado |
 |---|---|
@@ -106,9 +109,9 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 1. El correo no puede estar repetido (error claro)
 2. Todos los campos son obligatorios
 3. La cuenta nueva queda con el rol Usuario
-4. La contraseña se guarda encriptada
+4. La contraseña se guarda con hash (no se almacena en texto)
 
-> **Nota:** Limitación: el servidor no valida el formato del correo ni la longitud de la contraseña, acepta nombres con solo espacios y distingue mayúsculas en el correo; la app sí exige mínimo 8 caracteres y confirmación de la contraseña (LIM-03). El registro no devuelve token: después hay que iniciar sesión.
+> **Nota:** El servidor valida el nombre (1 a 80 caracteres, no solo números), el correo (5 a 254 caracteres, formato algo@algo.algo, normalizado a minúsculas y sin distinguir mayúsculas) y la política de contraseñas; ante reglas incumplidas responde 400 con la lista. El registro está limitado a 10 intentos por hora por correo (429). La app exige además confirmación de la contraseña. El registro no devuelve token: después hay que iniciar sesión. (LIM-03 corregida.)
 
 #### HU002 · Iniciar y cerrar sesión
 
@@ -123,8 +126,9 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 1. Las credenciales incorrectas muestran el mismo mensaje sin revelar cuál falló
 2. El token de sesión expira a las 24 horas
 3. Cerrar sesión borra la sesión del dispositivo
+4. Tras 5 intentos fallidos en 10 minutos, el servidor bloquea ese correo 5 minutos (429), incluso con la contraseña correcta
 
-> **Nota:** Parcial: la sesión vive solo en memoria y se pierde al cerrar la app; el servidor no invalida el token al cerrar sesión; ante un 401 las pantallas nuevas avisan «Tu sesión expiró» pero no vuelven solas al inicio de sesión, y las pantallas antiguas muestran «Error (código 401)» (LIM-01, LIM-02). El botón «Ingresar» se deshabilita mientras haya campos vacíos y cerrar sesión pide confirmación.
+> **Nota:** Parcial: la sesión vive solo en memoria y se pierde al cerrar la app; el servidor no invalida el token al cerrar sesión; ante un 401 las pantallas nuevas avisan «Tu sesión expiró» pero no vuelven solas al inicio de sesión, (LIM-01, LIM-02). El botón «Ingresar» se deshabilita mientras haya campos vacíos y cerrar sesión pide confirmación.
 
 #### HU003 · Editar mi perfil y contraseña
 
@@ -155,10 +159,10 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 **Criterios de aceptación:**
 
 1. Un usuario sin rol de administración recibe 403 en las rutas de administración
-2. El rol viaja dentro del token
+2. El rol viaja dentro del token, pero el servidor autoriza con los roles que lee de la base en cada petición
 3. La app muestra la opción «Administrar usuarios» solo a Administrador y SuperAdministrador
 
-> **Nota:** Parcial: la app lee los roles de la respuesta del inicio de sesión, no del token; la ruta de usuarios no está protegida en la navegación (solo se oculta el botón, y el servidor responde 403); los permisos no se refrescan hasta volver a iniciar sesión (LIM-02).
+> **Nota:** Parcial: la app lee los roles de la respuesta del inicio de sesión, no del token; la ruta de usuarios no está protegida en la navegación (solo se oculta el botón, y el servidor responde 403); en el servidor los cambios de rol se aplican de inmediato; la app los refleja al volver a iniciar sesión.
 
 #### HU005 · Ver usuarios y estadísticas
 
@@ -189,7 +193,7 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 3. Nadie puede eliminar su propia cuenta
 4. Al eliminar un usuario se borran sus datos
 
-> **Nota:** Parcial: la app elimina sin pedir confirmación; eliminar un usuario inexistente responde 200; un SuperAdministrador puede quitarse su rol, quitárselo a otros y dejar a un usuario sin roles (LIM-04, LIM-05). Un Administrador sí puede convertir a un Usuario en Administrador. En la app, el Administrador solo ve «Hacer admin» sobre usuarios comunes; el SuperAdministrador puede cambiar el rol de cualquiera que no sea SuperAdministrador y eliminar a cualquiera salvo a sí mismo; la app no ofrece asignar el rol SuperAdministrador.
+> **Nota:** Parcial: la app pide confirmación antes de eliminar; eliminar un usuario inexistente sigue respondiendo 200 (LIM-04). El servidor ya no permite dejar a un usuario sin roles ni quitar el rol al último SuperAdministrador (400). Un Administrador sí puede convertir a un Usuario en Administrador. En la app, el Administrador solo ve «Hacer admin» sobre usuarios comunes; el SuperAdministrador puede cambiar el rol de cualquiera que no sea SuperAdministrador y eliminar a cualquiera salvo a sí mismo; la app no ofrece asignar el rol SuperAdministrador.
 
 ### EP-003 · Catálogo de ejercicios
 
@@ -425,7 +429,7 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 3. No se puede marcar un día de descanso
 4. Al marcarla aparece el fuego en el calendario
 
-> **Nota:** Parcial: una vez marcado, el día no se puede desmarcar; «hoy» sale de la fecha del teléfono.
+> **Nota:** Parcial: una vez marcado, el día no se puede desmarcar; en la app «hoy» sale de la fecha del teléfono; el servidor decide «hoy» con la zona horaria configurada (America/Bogota).
 
 #### HU019 · Calendario del plan
 
@@ -753,11 +757,82 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 1. Usa el catálogo paginado con filtros y fotos
 2. Prellena series, repeticiones y peso con la recomendación personalizada
 
+### EP-011 · Bienestar y calorías
+
+#### HU038 · Calcular a qué hora dormir o despertar
+
+**Estado:** Implementada · **Prioridad:** Could · **Puntos:** 3 · **Sprint:** Sprint 3
+
+- **Como:** Usuario registrado
+- **Quiero:** saber a qué hora acostarme o despertarme según ciclos de sueño
+- **Para:** organizar mi descanso
+
+**Criterios de aceptación:**
+
+1. Calcula con ciclos de 90 minutos más 15 minutos para dormirse
+2. Ofrece la opción «Dormir ahora»
+3. Recuerda la última hora elegida en el dispositivo
+
+> **Nota:** Es una orientación general, no un consejo médico. No registra las horas realmente dormidas.
+
+#### HU039 · Ver consejos para dormir mejor
+
+**Estado:** Implementada · **Prioridad:** Could · **Puntos:** 1 · **Sprint:** Sprint 3
+
+- **Como:** Usuario registrado
+- **Quiero:** leer consejos breves de higiene del sueño
+- **Para:** mejorar mi descanso
+
+**Criterios de aceptación:**
+
+1. Muestra 8 consejos en pantalla
+
+#### HU040 · Ver videos y enlaces de entrenamiento
+
+**Estado:** Implementada · **Prioridad:** Could · **Puntos:** 2 · **Sprint:** Sprint 3
+
+- **Como:** Usuario registrado
+- **Quiero:** abrir canales de entrenamiento de referencia
+- **Para:** aprender la técnica de los ejercicios
+
+**Criterios de aceptación:**
+
+1. Muestra 6 canales de YouTube
+2. Incluye un aviso de que son enlaces externos y no reemplazan la guía de un profesional
+3. Los enlaces se abren fuera de la app
+
+#### HU041 · Entrar a Bienestar desde el inicio
+
+**Estado:** Implementada · **Prioridad:** Could · **Puntos:** 1 · **Sprint:** Sprint 3
+
+- **Como:** Usuario registrado
+- **Quiero:** llegar a la calculadora de sueño, los consejos y los videos desde un solo lugar
+- **Para:** encontrarlos fácilmente
+
+**Criterios de aceptación:**
+
+1. Existe una pantalla Bienestar con acceso a las tres secciones
+
+#### HU042 · Ver calorías aproximadas del entrenamiento
+
+**Estado:** Implementada · **Prioridad:** Could · **Puntos:** 3 · **Sprint:** Sprint 3
+
+- **Como:** Usuario registrado
+- **Quiero:** ver una estimación de las calorías que gasto al entrenar
+- **Para:** tener una referencia de mi esfuerzo
+
+**Criterios de aceptación:**
+
+1. El servidor calcula calorías aproximadas con MET × peso × horas, por ejercicio y por día
+2. Los valores se presentan como estimación
+
+> **Nota:** No es un contador de calorías de comida. Los MET provienen del Compendio de Actividades Físicas.
+
 ### EP-010 · Calidad técnica y seguridad
 
 #### TK003 · Endurecimiento de seguridad
 
-**Estado:** Planeada · **Prioridad:** Should · **Puntos:** 8 · **Sprint:** Sprint 3
+**Estado:** Parcial · **Prioridad:** Should · **Puntos:** 8 · **Sprint:** Sprint 3
 
 - **Como:** Equipo de desarrollo
 - **Quiero:** corregir las limitaciones de seguridad conocidas
@@ -765,14 +840,14 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 
 **Criterios de aceptación:**
 
-1. Validar formato de correo y longitud mínima de contraseña
-2. Normalizar el correo a minúsculas
-3. Invalidar tokens al cambiar la contraseña o eliminar al usuario
-4. Impedir que el sistema se quede sin SuperAdministrador
-5. Responder 404 al eliminar un usuario inexistente
-6. Unificar códigos de error de día inválido (400)
+1. Validar formato de correo y longitud mínima de contraseña — **hecho**
+2. Normalizar el correo a minúsculas — **hecho**
+3. Invalidar tokens al cambiar la contraseña o eliminar al usuario — **parcial** (al eliminar el usuario el token deja de servir; al cambiar la contraseña sigue valiendo)
+4. Impedir que el sistema se quede sin SuperAdministrador — **hecho**
+5. Responder 404 al eliminar un usuario inexistente — **pendiente**
+6. Unificar códigos de error de día inválido (400) — **pendiente**
 
-> **Nota:** Cubre LIM-01 a LIM-07.
+> **Nota:** Cubre LIM-01 a LIM-07. Además se implementaron, fuera de la lista original: política de contraseñas, bloqueo por intentos, roles leídos de la base en cada petición, cabeceras de seguridad y límite de tamaño de la petición.
 
 #### TK004 · Limpiar el módulo de hábitos del backend
 
@@ -828,36 +903,44 @@ Cada historia de usuario lleva un **estado** (Implementada, Parcial, Planeada o 
 | HU035 | EP-004 | Implementada | Sprint 2 |
 | HU036 | EP-009 | Implementada | Sprint 1 |
 | HU037 | EP-005 | Implementada | Sprint 1 |
+| HU038 | EP-011 | Implementada | Sprint 3 |
+| HU039 | EP-011 | Implementada | Sprint 3 |
+| HU040 | EP-011 | Implementada | Sprint 3 |
+| HU041 | EP-011 | Implementada | Sprint 3 |
+| HU042 | EP-011 | Implementada | Sprint 3 |
 | TK001 | EP-005 | Parcial | Sprint 2 |
 | TK002 | EP-003 | Implementada | Sprint 1 |
-| TK003 | EP-010 | Planeada | Sprint 3 |
+| TK003 | EP-010 | Parcial | Sprint 3 |
 | TK004 | EP-010 | Planeada | Sprint 3 |
 | TK006 | EP-009 | Planeada | Sprint 2 |
 | TK005 | EP-007 | Planeada | Sprint 2 |
 
 ## 8. Limitaciones conocidas
 
-Se documentan para que el comportamiento real sea transparente. Su corrección está prevista en TK003.
+Se documentan para que el comportamiento real sea transparente. Las corregidas se marcan como tales; las vigentes quedan como trabajo futuro (TK003).
 
 | ID | Limitación | Historias |
 |---|---|---|
 | LIM-01 | La sesión de la app vive solo en memoria y se pierde al cerrar la aplicación (la dependencia DataStore está declarada pero no se usa); ante un 401 la app avisa pero no regresa sola al inicio de sesión. | HU002 |
-| LIM-02 | El token dura 24 horas fijas, sigue siendo válido tras cambiar la contraseña o eliminar al usuario, y los permisos por rol no cambian hasta iniciar sesión de nuevo. | HU002, HU004 |
-| LIM-03 | El servidor no valida el formato del correo ni la longitud de la contraseña (la app exige 8 caracteres solo al registrarse), acepta nombres con solo espacios y distingue mayúsculas de minúsculas en el correo. | HU001, HU003 |
-| LIM-04 | Eliminar un usuario inexistente responde 200 y la app elimina sin pedir confirmación. | HU006 |
-| LIM-05 | Un SuperAdministrador puede quitarse su rol y se puede dejar a un usuario sin roles, de modo que el sistema podría quedar sin SuperAdministrador. | HU006 |
+| LIM-02 | El token dura 24 horas fijas y sigue siendo válido tras cambiar la contraseña (no hay cierre de sesión ni revocación en el servidor). Si el usuario se elimina, el token deja de servir (401) y los roles se leen de la base en cada petición. | HU002, HU004 |
+| LIM-03 | **Corregida.** El servidor valida correo, nombre y política de contraseñas, y normaliza el correo. | HU001, HU003 |
+| LIM-04 | Eliminar un usuario inexistente responde 200. (La app ya pide confirmación antes de eliminar.) | HU006 |
+| LIM-05 | **Corregida.** No se puede dejar a un usuario sin roles ni quitar el rol al último SuperAdministrador. | HU006 |
 | LIM-06 | La app no impide repetir el mismo ejercicio dentro de una misma rutina. | HU012 |
-| LIM-08 | «Hoy» se calcula con la fecha del teléfono en la app y con la zona horaria del servidor en la API; si no coinciden, el botón de marcar y el calendario pueden diferir. | HU018, HU019 |
+| LIM-08 | «Hoy» se calcula con la fecha del teléfono en la app y con la zona horaria del servidor (America/Bogota) en la API; si no coinciden, el botón de marcar y el calendario pueden diferir. | HU018, HU019 |
 | LIM-09 | La duración de una rutina es un valor guardado y no se calcula a partir de sus ejercicios. | HU011 |
-| LIM-10 | Las pantallas antiguas (inicio de sesión, registro, editar perfil y cambiar contraseña) muestran códigos HTTP y el texto técnico de las excepciones en lugar de mensajes amigables. | HU001–HU003 |
+| LIM-10 | **Corregida.** Las pantallas muestran mensajes claros en español en lugar de códigos HTTP. | HU001–HU003 |
 | LIM-07 | Algunos códigos de error son inconsistentes (un día fuera de 1-7 responde 400 en un endpoint y 404 en otro). | Varias |
+| LIM-11 | SQLite se usa con `PRAGMA foreign_keys` apagado: las llaves foráneas están declaradas pero no se aplican; el borrado en cascada lo hace el código. | Datos |
+| LIM-12 | No existe un comando para crear el primer SuperAdministrador; se asigna con SQL sobre la tabla `usuario_rol` (ver docs/DESPLIEGUE.md). | HU004–HU006 |
+| LIM-13 | No hay punto de verificación de salud (`/health`), integración continua ni documento OpenAPI; la API se documenta en el README. | Operación |
 
 ## 9. Fuera del alcance
 
 | Elemento | Motivo |
 |---|---|
-| Módulos de alimentación y sueño | Retirados del proyecto; el producto se concentra en el entrenamiento. |
-| Cálculo de calorías | Retirado junto con la alimentación. |
+| Módulo de alimentación y contador de calorías de comida | Retirados del proyecto; el producto se concentra en el entrenamiento. Sí existe una estimación de calorías del entrenamiento (RF-017). |
+| Seguimiento de horas dormidas | No se implementó; Bienestar solo ofrece la calculadora, consejos y enlaces (RF-016). |
 | Seguimiento de hábitos genéricos | Reemplazado por el plan semanal y el calendario (TK001). |
 | Plan sugerido automático por cuestionario | Retirado (HU022); cubierto por la recomendación personalizada. |
 | Versión iOS y sitio web | Fuera del alcance académico. |
@@ -869,3 +952,11 @@ Se documentan para que el comportamiento real sea transparente. Su corrección e
 - free-exercise-db, repositorio de ejercicios con licencia Unlicense: https://github.com/yuhonas/free-exercise-db
 - Open Gym, aplicación consultada como referencia de diseño (sus medios son de su autor y no se reutilizan).
 - American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7.ª ed.).
+
+## 11. Control de cambios
+
+| Versión | Fecha | Descripción del cambio | Responsable |
+|---|---|---|---|
+| 1.0 | Mayo 2026 | Primera versión (tres módulos: ejercicio, alimentación y sueño) | Santiago Varela Peña |
+| 2.0 | 24 de noviembre de 2026 | Reorientación al entrenamiento con plan semanal; estados de las historias según auditoría del código | Santiago Varela Peña |
+| 2.1 | 29 de noviembre de 2026 | Autoría única; 648 y 284 pruebas; calorías (RF-017) y Bienestar (RF-016); TK003 pasa a Parcial; limitaciones LIM-03, LIM-05 y LIM-10 corregidas y nuevas LIM-11 a LIM-13; seguridad reforzada | Santiago Varela Peña |

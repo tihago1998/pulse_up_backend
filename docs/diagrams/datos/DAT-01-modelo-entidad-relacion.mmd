@@ -1,0 +1,130 @@
+erDiagram
+    usuario ||--o{ usuario_rol : "tiene"
+    rol ||--o{ usuario_rol : "asigna"
+    usuario ||--o| perfil_fisico : "completa"
+    usuario ||--o{ rutina : "crea (id_usuario NULL = plantilla)"
+    usuario ||--o{ plan_dia : "planifica"
+    usuario ||--o{ plan_historial : "historial del plan"
+    usuario ||--o{ sesion : "cumple (un registro por día)"
+    usuario ||--o{ habito : "sin uso desde TK001"
+    rutina ||--o{ rutina_ejercicio : "contiene"
+    ejercicio ||--o{ rutina_ejercicio : "se usa en"
+    ejercicio ||--o{ ejercicio_imagen : "tiene fotos"
+    rutina ||--o{ plan_dia : "se asigna a un día"
+
+    usuario {
+        int id_usuario PK
+        text nombre
+        text email UK
+        text password_hash
+    }
+    rol {
+        int id_rol PK
+        text nombre_rol
+    }
+    usuario_rol {
+        int id_usuario PK,FK
+        int id_rol PK,FK
+    }
+    perfil_fisico {
+        int id_usuario PK,FK
+        text fecha_nacimiento
+        text sexo
+        real peso_kg
+        real estatura_cm
+        text nivel
+        text actualizado_en
+    }
+    ejercicio {
+        int id PK
+        text nombre UK
+        text grupo_muscular
+        text equipo
+        text nivel
+        text instrucciones
+        real met
+        text id_externo UK
+    }
+    ejercicio_imagen {
+        int id PK
+        int ejercicio_id FK
+        int orden
+        text url
+        text fuente
+        text licencia
+    }
+    rutina {
+        int id PK
+        int id_usuario FK
+        text nombre
+        text objetivo
+        text nivel
+        int duracion_min
+        text origen
+    }
+    rutina_ejercicio {
+        int id PK
+        int id_rutina FK
+        int id_ejercicio FK
+        int orden
+        int series
+        text repeticiones
+        int descanso_seg
+        real peso_kg
+        text unidad
+    }
+    plan_dia {
+        int id PK
+        int id_usuario FK
+        int dia_semana
+        int id_rutina FK
+        text creado_en
+    }
+    plan_historial {
+        int id PK
+        int id_usuario FK
+        int dia_semana
+        int id_rutina
+        text nombre_rutina
+        text vigente_desde
+        text vigente_hasta
+    }
+    sesion {
+        int id PK
+        int id_usuario FK
+        text fecha
+        int id_rutina
+        text completada_en
+        int calorias_aprox
+    }
+    habito {
+        int id PK
+        int id_usuario FK
+        text descripcion
+        text categoria
+        text fecha
+        int completado
+    }
+    recomendacion_regla {
+        int id PK
+        text tipo
+        text nivel
+        int reps_min
+        int reps_max
+        int series_min
+        int series_max
+        int descanso_seg
+    }
+    referencia_fuerza_ratio {
+        int id PK
+        text clave
+        text sexo
+        text nivel
+        real ratio
+    }
+    intento_acceso {
+        int id PK
+        text tipo
+        text clave
+        real momento
+    }

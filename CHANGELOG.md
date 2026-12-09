@@ -128,3 +128,21 @@ El proyecto sigue [SemVer](https://semver.org/lang/es/).
   https.
 - `.gitignore` cubre `.env.*` (salvo `.env.example`), `*.sqlite`, `*.db-journal`, `*.db-wal` y
   `*.db-shm`.
+
+## [1.1.0] - 2026-12-08
+
+### Added
+
+- Integración continua con GitHub Actions (`.github/workflows/ci.yml`): en cada pull request y en
+  cada push a `dev` o `main` ejecuta ruff, pip-audit y pytest con Python 3.12 (#25).
+- Documentos DOC-05 (Plan de calidad y pruebas), DOC-08 (Matriz de trazabilidad), DOC-09
+  (Informe de cierre) y DOC-10 (Declaración de uso de IA) en `docs/` (#26).
+
+### Changed
+
+- `docs/README.md`: el índice de documentos enlaza DOC-05, DOC-08, DOC-09 y DOC-10 (#26).
+
+### Security
+
+- Actualización de dependencias por vulnerabilidades conocidas: PyJWT 2.13.0 → 2.15.1 y
+  Werkzeug 3.1.8 → 3.1.9 (#24).

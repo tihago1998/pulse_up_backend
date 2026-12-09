@@ -83,6 +83,8 @@ Códigos posibles en `reglas_incumplidas`: `largo_minimo`, `largo_maximo`, `mayu
 - **Peticiones**: cuerpo máximo de 64 KB (413). El cuerpo debe ser un objeto JSON (400).
 - **Cabeceras**: `nosniff`, `no-referrer`, `Cache-Control: no-store` en `/api` y HSTS por https.
 
+Para reportar una vulnerabilidad y ver las versiones con soporte, consulta [SECURITY.md](SECURITY.md).
+
 ### Endpoints de ejercicio (requieren token)
 
 | Método | Ruta                          | Descripción                                          |
@@ -408,3 +410,5 @@ del programa en noviembre de 2026.
 ## Licencia
 
 MIT. Ver `LICENSE`.
+
+Créditos de las fotos del catálogo y licencias de las dependencias: [docs/ATRIBUCIONES.md](docs/ATRIBUCIONES.md).
